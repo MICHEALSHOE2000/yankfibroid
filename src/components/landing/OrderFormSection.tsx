@@ -3,21 +3,84 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { Loader2, CheckCircle2 } from "lucide-react";
 
 const OrderFormSection = () => {
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "", altPhone: "", country: "", address: "", city: "", zip: "", package: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const whatsappMessage = `Hi Dr. Micheal, I want to order Utero Clear.\n\nName: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nCountry: ${formData.country}\nAddress: ${formData.address}, ${formData.city}, ${formData.zip}\nPackage: ${formData.package}`;
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const message = `Hi Dr. Micheal, I want to order Utero Clear.\n\nName: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nCountry: ${formData.country}\nAddress: ${formData.address}, ${formData.city}, ${formData.zip}\nPackage: ${formData.package}`;
-    window.open(`https://api.whatsapp.com/send?phone=16065078887&text=${encodeURIComponent(message)}`, "_blank");
+    
+    // Submit to Formspree
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("https://formspree.io/f/xzzrvwaa", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        body: JSON.stringify({
+          ...formData,
+          _subject: `New Order: ${formData.package} - ${formData.name}`,
+          _replyto: formData.email,
+        }),
+      });
+
+      if (response.ok) {
+        setIsSubmitted(true);
+        toast.success("Order received! Redirecting to WhatsApp...");
+        setTimeout(() => {
+          window.open(`https://api.whatsapp.com/send?phone=16065078887&text=${encodeURIComponent(whatsappMessage)}`, "_blank");
+        }, 1500);
+      } else {
+        toast.error("Something went wrong. Please try again.");
+      }
+    } catch (error) {
+      toast.error("Connection error. Please check your internet.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  if (isSubmitted) {
+    return (
+      <section id="order-form" className="bg-background py-16 md:py-24">
+        <div className="container mx-auto px-4 max-w-xl">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="rounded-2xl border border-border bg-card p-12 shadow-lg text-center"
+          >
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+              <CheckCircle2 className="h-10 w-10 text-primary" />
+            </div>
+            <h2 className="font-display text-2xl font-bold text-foreground">Order Received!</h2>
+            <p className="mt-2 text-muted-foreground">
+              Thank you for choosing Utero Clear. We are now redirecting you to WhatsApp to finalize your delivery details.
+            </p>
+            <Button 
+              onClick={() => window.open(`https://api.whatsapp.com/send?phone=16065078887&text=${encodeURIComponent(whatsappMessage)}`, "_blank")}
+              className="mt-8 rounded-xl px-10 py-6"
+            >
+              Continue to WhatsApp
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="order-form" className="bg-background py-16 md:py-24">
@@ -102,8 +165,19 @@ const OrderFormSection = () => {
               <option value="3 Bottles – $150 (Best Value)">3 Bottles – $150 (Best Value)</option>
             </select>
           </div>
-          <Button type="submit" className="w-full animate-pulse-glow rounded-xl py-6 text-base font-bold">
-            🔒 Proceed to Secure Payment
+          <Button 
+            type="submit" 
+            disabled={isSubmitting}
+            className="w-full animate-pulse-glow rounded-xl py-6 text-base font-bold"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Processing...
+              </>
+            ) : (
+              "🔒 Proceed to Secure Payment"
+            )}
           </Button>
           <p className="text-center text-xs text-muted-foreground">Payments are processed securely.</p>
         </motion.form>

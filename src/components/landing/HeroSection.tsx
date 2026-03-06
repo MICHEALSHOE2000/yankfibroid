@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Shield, FlaskConical, HeartPulse, Users } from "lucide-react";
-import productImg from "@/assets/product.jpeg";
+import productImg from "@/assets/sos.jpeg";
 
 const badges = [
   { icon: Shield, text: "FDA-Approved Herbal Formula" },

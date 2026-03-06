@@ -16,7 +16,7 @@ const FinalCTASection = () => {
             Order Now →
           </a>
           <a
-            href="https://wa.me/16065078887?text=I%20want%20to%20order%20Fibroid%20Solution"
+            href="https://api.whatsapp.com/send?phone=16065078887&text=Hi%20Dr.%20Micheal,%20I%20want%20to%20order%20the%20Utero%20Clear."
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-full border-2 border-primary-foreground/30 px-8 py-4 font-bold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
